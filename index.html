@@ -188,7 +188,7 @@
         </div>
 
         <p>
-          Quando ricevi una notifica push sullo smartphone, il sistema operativo non riceve un'immagine né una pagina web. Riceve un <strong>payload JSON</strong> leggero via protocollo HTTPS/WSS. L'applicazione client estrae i dati e popola l'interfaccia grafica.
+          Quando ricevi una notifica push sullo smartphone, il sistema operativo non riceve un'immagine né una pagina web. Riceve un <button type="button" class="glossary-term" data-glossary="payload" aria-haspopup="dialog" title="Clicca per aprire la spiegazione di payload">payload <span class="glossary-icon" aria-hidden="true">ℹ️</span></button> <strong>JSON</strong> leggero via protocollo HTTPS/WSS. L'applicazione client estrae i dati e popola l'interfaccia grafica.
         </p>
 
         <div class="grid-2" style="margin-top: 1.25rem;">
@@ -210,7 +210,7 @@
 
           <!-- Analisi Tecnica Approfondita -->
           <div>
-            <h4 style="color: var(--accent-blue); margin-bottom: 0.5rem;">Analisi Tecnica del Payload di Rete</h4>
+            <h4 style="color: var(--accent-blue); margin-bottom: 0.5rem;">Analisi Tecnica del <button type="button" class="glossary-term" data-glossary="payload" aria-haspopup="dialog" title="Clicca per aprire la spiegazione di payload">Payload <span class="glossary-icon" aria-hidden="true">ℹ️</span></button> di Rete</h4>
             <p style="font-size: 0.95rem;">
               Sotto il cofano viaggia una stringa di testo puro. Il parser dell'app (ad es. in Java/Kotlin su Android con <code>Gson</code> o <code>org.json</code>) esegue la <strong>deserializzazione</strong>:
             </p>
@@ -234,7 +234,7 @@
             <span class="mini-test-badge">CHECKPOINT VERIFICA RAPIDA</span>
           </div>
           <p>
-            Un'app di messaggistica riceve questo payload grezzo e va in crash:
+            Un'app di messaggistica riceve questo <button type="button" class="glossary-term" data-glossary="payload" aria-haspopup="dialog" title="Clicca per aprire la spiegazione di payload">payload <span class="glossary-icon" aria-hidden="true">ℹ️</span></button> grezzo e va in crash:
             <code>{ mittente: "Marco", "online": TRUE, "msg": "Ci sei?", }</code>.<br>
             Quale combinazione di anomalie impedisce a <code>JSON.parse()</code> di leggerlo?
           </p>
@@ -331,7 +331,7 @@
         <div class="case-study-box">
           <h4 class="case-study-title">🧪 Banco di Prova Live Parte 1: Scrivi JSON e Genera la Classe Java</h4>
           <p style="font-size: 0.95rem; margin-bottom: 0.6rem;">
-            Modifica il payload qui sotto. Il validatore controlla la sintassi istantaneamente e genera la classe Java corrispondente:
+            Modifica il <button type="button" class="glossary-term" data-glossary="payload" aria-haspopup="dialog" title="Clicca per aprire la spiegazione di payload">payload <span class="glossary-icon" aria-hidden="true">ℹ️</span></button> qui sotto. Il validatore controlla la sintassi istantaneamente e genera la classe Java corrispondente:
           </p>
           <textarea id="p1SandboxJson" class="code-editor" spellcheck="false">{
   "idPlayer": "Gamer_2026",
@@ -1298,7 +1298,7 @@ Scarica da: (https://github.com/classe5/bot)[Repository Ufficiale]</textarea>
             <span id="badgeC3" class="badge-tag" style="background: var(--bg-card); color: var(--text-muted);">DA COMPLETARE</span>
           </div>
           <p style="font-size: 0.95rem; margin-bottom: 0.8rem;">
-            Il server Java gestito con Maven invia una notifica al canale Discord della classe quando il torneo Minecraft sta per iniziare. Analizza come collaborano i formati e ripara il payload prima dell'invio.
+            Il server Java gestito con Maven invia una notifica al canale Discord della classe quando il torneo Minecraft sta per iniziare. Analizza come collaborano i formati e ripara il <button type="button" class="glossary-term" data-glossary="payload" aria-haspopup="dialog" title="Clicca per aprire la spiegazione di payload">payload <span class="glossary-icon" aria-hidden="true">ℹ️</span></button> prima dell'invio.
           </p>
 
           <div class="grid-2">
@@ -1444,6 +1444,37 @@ Scarica da: (https://github.com/classe5/bot)[Repository Ufficiale]</textarea>
     </section>
 
   </main>
+
+  <!-- POPUP GLOSSARIO: SPIEGAZIONE DEL TERMINE "PAYLOAD" -->
+  <div id="glossaryModal" class="glossary-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="glossaryModalTitle" hidden>
+    <div class="glossary-modal">
+      <div class="glossary-modal-header">
+        <div>
+          <span class="badge-tag" style="margin-bottom: 0.35rem;">GLOSSARIO TPSIT</span>
+          <h3 id="glossaryModalTitle" style="font-size: 1.25rem; color: var(--accent-blue); margin: 0;">📦 Cosa significa "Payload"?</h3>
+        </div>
+        <button id="btnCloseGlossaryModal" type="button" class="glossary-modal-close" aria-label="Chiudi popup">✕</button>
+      </div>
+
+      <p style="font-size: 0.96rem; margin-bottom: 0.8rem;">
+        Dall'inglese <strong>«carico utile»</strong>, nelle reti informatiche e nelle API il <strong>payload</strong> è la parte di <strong>dati effettivamente utili</strong> trasportati dentro un pacchetto di rete o un messaggio HTTP/WebSocket, separata dalle informazioni di servizio (gli <em>header</em> di instradamento, autenticazione o protocollo).
+      </p>
+
+      <div class="case-study-box" style="margin: 0.8rem 0; border-left: 4px solid var(--accent-green);">
+        <p style="font-size: 0.94rem; margin: 0;">
+          <strong>✉️ Analogia semplice:</strong> immagina una lettera spedita per posta. La <strong>busta</strong> (con mittente, destinatario e francobollo) corrisponde agli <strong>header</strong>; il <strong>foglio scritto all'interno</strong> è il <strong>payload</strong>.
+        </p>
+      </div>
+
+      <p style="font-size: 0.94rem; margin-bottom: 1rem;">
+        <strong>💡 Nel contesto JSON e Web API:</strong> quando un'app riceve una notifica push o invia dati a un server Java, il <em>payload</em> è la stringa <code>JSON</code> vera e propria (es. <code>{"mittente": "Prof. TPSIT", "testo": "..."}</code>) che il <strong>parser</strong> trasforma in un oggetto in memoria.
+      </p>
+
+      <div style="display: flex; justify-content: flex-end;">
+        <button id="btnCloseGlossaryModalFooter" type="button" class="btn btn-primary">Ho capito ✓</button>
+      </div>
+    </div>
+  </div>
 
   <script src="app.js"></script>
 </body>

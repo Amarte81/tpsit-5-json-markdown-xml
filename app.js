@@ -765,5 +765,49 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // =========================================================================
+  // POPUP GLOSSARIO INTERATTIVO (ES. TERMINE "PAYLOAD")
+  // =========================================================================
+  const glossaryModal = document.getElementById('glossaryModal');
+  const btnCloseGlossary = document.getElementById('btnCloseGlossaryModal');
+  const btnCloseGlossaryFooter = document.getElementById('btnCloseGlossaryModalFooter');
+  let lastGlossaryTrigger = null;
+
+  function openGlossaryModal(triggerEl) {
+    if (!glossaryModal) return;
+    lastGlossaryTrigger = triggerEl || null;
+    glossaryModal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    if (btnCloseGlossary) btnCloseGlossary.focus();
+  }
+
+  function closeGlossaryModal() {
+    if (!glossaryModal || glossaryModal.hidden) return;
+    glossaryModal.hidden = true;
+    document.body.style.overflow = '';
+    if (lastGlossaryTrigger) lastGlossaryTrigger.focus();
+  }
+
+  document.querySelectorAll('.glossary-term[data-glossary="payload"]').forEach((btn) => {
+    btn.addEventListener('click', () => openGlossaryModal(btn));
+  });
+
+  if (btnCloseGlossary) {
+    btnCloseGlossary.addEventListener('click', closeGlossaryModal);
+  }
+  if (btnCloseGlossaryFooter) {
+    btnCloseGlossaryFooter.addEventListener('click', closeGlossaryModal);
+  }
+  if (glossaryModal) {
+    glossaryModal.addEventListener('click', (e) => {
+      if (e.target === glossaryModal) closeGlossaryModal();
+    });
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && glossaryModal && !glossaryModal.hidden) {
+      closeGlossaryModal();
+    }
+  });
+
   updateGlobalProgress();
 });

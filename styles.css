@@ -742,9 +742,100 @@ ul.accessible-list li {
   }
 }
 
+/* Glossario Interattivo & Popup Termini Tecnici */
+.glossary-term {
+  appearance: none;
+  background: rgba(56, 189, 248, 0.14);
+  color: var(--accent-blue);
+  border: none;
+  border-bottom: 2px dotted var(--accent-blue);
+  border-radius: 4px;
+  padding: 0.05rem 0.35rem;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.glossary-term:hover,
+.glossary-term:focus-visible {
+  background: var(--accent-blue);
+  color: #070b14;
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
+}
+
+.glossary-term .glossary-icon {
+  font-size: 0.85em;
+  line-height: 1;
+}
+
+.glossary-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(7, 11, 20, 0.78);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  z-index: 2000;
+}
+
+.glossary-modal-backdrop[hidden] {
+  display: none;
+}
+
+.glossary-modal {
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 2px solid var(--accent-blue);
+  border-radius: 16px;
+  max-width: 580px;
+  width: 100%;
+  padding: 1.5rem 1.6rem;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+  position: relative;
+}
+
+.glossary-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding-bottom: 0.75rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.glossary-modal-close {
+  background: var(--bg-elevated);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  width: 36px;
+  height: 36px;
+  font-size: 1.1rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.glossary-modal-close:hover,
+.glossary-modal-close:focus-visible {
+  border-color: var(--accent-blue);
+  color: var(--accent-blue);
+}
+
 /* Stampa */
 @media print {
-  .app-header, .global-progress-wrap, .no-print, .btn {
+  .app-header, .global-progress-wrap, .no-print, .btn, .glossary-modal-backdrop {
     display: none !important;
   }
   body {
