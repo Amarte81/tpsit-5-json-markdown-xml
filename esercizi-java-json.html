@@ -163,6 +163,92 @@
     .questions-list li {
       margin-bottom: 0.4rem;
     }
+    /* Popup Modale Dipendenze NetBeans */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 11, 20, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 2000;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-dialog {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 2px solid var(--accent-blue);
+      border-radius: 14px;
+      max-width: 780px;
+      width: 100%;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 1rem 1.35rem;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border-color);
+    }
+    .modal-header h3 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin: 0;
+    }
+    .modal-close {
+      background: transparent;
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      width: 36px;
+      height: 36px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .modal-close:hover {
+      border-color: var(--accent-red);
+      color: var(--accent-red);
+    }
+    .modal-body {
+      padding: 1.25rem 1.35rem;
+      overflow-y: auto;
+      font-size: 0.95rem;
+    }
+    .modal-body h4 {
+      color: var(--accent-blue);
+      font-size: 1.03rem;
+      margin: 1.1rem 0 0.45rem;
+    }
+    .modal-body h4:first-child {
+      margin-top: 0;
+    }
+    .modal-body ol, .modal-body ul {
+      padding-left: 1.35rem;
+      margin-bottom: 0.65rem;
+    }
+    .modal-body li {
+      margin-bottom: 0.4rem;
+    }
+    .modal-footer {
+      padding: 0.85rem 1.35rem;
+      background: var(--bg-elevated);
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.6rem;
+    }
     @media (max-width: 960px) {
       .lab-flow { grid-template-columns: repeat(2, 1fr); }
     }
@@ -278,6 +364,7 @@
 
       <div class="file-actions">
         <a class="btn btn-primary" href="esercizi-java-json/lib/gson-2.11.0.jar" download>⬇️ Scarica gson-2.11.0.jar</a>
+        <button id="btnOpenNetbeansModal" class="btn btn-amber" type="button">🛠️ Dipendenze in NetBeans (Maven / JAR)</button>
         <a class="btn btn-secondary" href="https://github.com/Amarte81/tpsit-5-json-markdown-xml/tree/main/esercizi-java-json" target="_blank" rel="noopener">📂 Apri cartella su GitHub</a>
       </div>
 
@@ -749,8 +836,101 @@ class Brano {
 
   </main>
 
+  <!-- =======================================================================
+       POPUP MODALE: COME RISOLVERE LE DIPENDENZE GSON IN NETBEANS (MAVEN / JAR)
+       ======================================================================= -->
+  <div id="netbeansModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="netbeansModalTitle" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="netbeansModalTitle">🛠️ Aggiungere Gson in NetBeans (Maven &amp; JAR)</h3>
+        <button id="btnCloseNetbeansModal" class="modal-close" type="button" aria-label="Chiudi finestra">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-bottom: 0.75rem;">
+          Per aggiungere il package <code>com.google.gson</code> a un <strong>progetto Maven su NetBeans</strong>, puoi inserire la dipendenza nel file <code>pom.xml</code> oppure usare l'interfaccia grafica dell'IDE.
+        </p>
+
+        <h4>📌 Metodo 1: Modifica diretta del file <code>pom.xml</code> (Consigliato)</h4>
+        <ol>
+          <li><strong>Apri il file <code>pom.xml</code>:</strong> nel pannello <em>Projects</em> a sinistra, espandi il tuo progetto, apri la cartella <em>Project Files</em> e fai doppio clic su <code>pom.xml</code>.</li>
+          <li>
+            <strong>Incolla la dipendenza:</strong> aggiungi il seguente blocco all'interno del tag <code>&lt;dependencies&gt;...&lt;/dependencies&gt;</code> (se il tag non esiste, crealo subito prima della chiusura <code>&lt;/project&gt;</code>):
+            <div style="position: relative; margin: 0.55rem 0;">
+              <div style="display: flex; justify-content: flex-end; margin-bottom: 0.3rem;">
+                <button class="copy-btn" type="button" data-copy="pomGsonXml">📋 Copia XML</button>
+              </div>
+              <pre id="pomGsonXml" class="code-box">&lt;dependencies&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;com.google.code.gson&lt;/groupId&gt;
+        &lt;artifactId&gt;gson&lt;/artifactId&gt;
+        &lt;version&gt;2.15.0&lt;/version&gt;
+    &lt;/dependency&gt;
+&lt;/dependencies&gt;</pre>
+            </div>
+            <div class="callout info" style="margin: 0.5rem 0;">
+              <strong>Nota:</strong> su Maven l'artifact di Gson utilizza il <code>groupId</code> <code>com.google.code.gson</code>, ma una volta scaricato mette a disposizione il package Java <code>com.google.gson</code>.
+            </div>
+          </li>
+          <li><strong>Scarica la libreria:</strong> salva il file (<code>Ctrl + S</code>), poi fai clic destro sul nome del progetto → <strong>Build with Dependencies</strong> (oppure <strong>Reload POM</strong>). NetBeans scaricherà automaticamente il file <code>.jar</code> da Maven Central.</li>
+        </ol>
+
+        <h4>🖱️ Metodo 2: Tramite l'interfaccia grafica di NetBeans</h4>
+        <ol>
+          <li>Espandi il progetto nel pannello <em>Projects</em>, fai clic destro sulla cartella <strong>Dependencies</strong> e seleziona <strong>Add Dependency...</strong>.</li>
+          <li>
+            Compila i campi della finestra:
+            <ul>
+              <li><strong>Group ID:</strong> <code>com.google.code.gson</code></li>
+              <li><strong>Artifact ID:</strong> <code>gson</code></li>
+              <li><strong>Version:</strong> <code>2.15.0</code></li>
+            </ul>
+          </li>
+          <li>Clicca su <strong>Add</strong> e attendi che NetBeans completi il download.</li>
+        </ol>
+
+        <h4>📦 Alternativa senza Maven (Progetti Java with Ant / file <code>.jar</code>)</h4>
+        <p style="margin-bottom: 0.65rem;">
+          Se usi un progetto <em>Java with Ant</em> (senza <code>pom.xml</code>) oppure sei offline in laboratorio: scarica <code>gson-2.11.0.jar</code> da questa pagina, poi in NetBeans fai clic destro su <strong>Libraries</strong> → <strong>Add JAR/Folder...</strong> e seleziona il file <code>.jar</code>.
+        </p>
+
+        <h4>✅ Verifica e utilizzo</h4>
+        <ul>
+          <li><strong>Importazione:</strong> nel tuo file <code>.java</code> ora puoi scrivere <code>import com.google.gson.Gson;</code> senza errori di compilazione.</li>
+          <li><strong>Progetti modulari:</strong> se il tuo progetto contiene un file <code>module-info.java</code>, aggiungi al suo interno anche la riga <code>requires com.google.gson;</code>.</li>
+        </ul>
+      </div>
+      <div class="modal-footer">
+        <a class="btn btn-secondary" href="esercizi-java-json/lib/gson-2.11.0.jar" download>⬇️ Scarica .jar locale (2.11.0)</a>
+        <button id="btnCloseNetbeansModalFooter" class="btn btn-primary" type="button">Ho capito, chiudi</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
+      // 0. Popup Modale Dipendenze NetBeans
+      const modal = document.getElementById('netbeansModal');
+      const btnOpenModal = document.getElementById('btnOpenNetbeansModal');
+      const btnCloseModal = document.getElementById('btnCloseNetbeansModal');
+      const btnCloseModalFooter = document.getElementById('btnCloseNetbeansModalFooter');
+      const setModalOpen = (open) => {
+        if (!modal) return;
+        modal.classList.toggle('open', open);
+        modal.setAttribute('aria-hidden', open ? 'false' : 'true');
+        document.body.style.overflow = open ? 'hidden' : '';
+      };
+      if (btnOpenModal) btnOpenModal.addEventListener('click', () => setModalOpen(true));
+      if (btnCloseModal) btnCloseModal.addEventListener('click', () => setModalOpen(false));
+      if (btnCloseModalFooter) btnCloseModalFooter.addEventListener('click', () => setModalOpen(false));
+      if (modal) {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) setModalOpen(false);
+        });
+      }
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal && modal.classList.contains('open')) setModalOpen(false);
+      });
+
       // 1. Accessibilità DSA/PDP + Stampa
       const btnLeg = document.getElementById('btnToggleLegibility');
       const applyLeg = (high) => {
