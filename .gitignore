@@ -6,3 +6,18 @@
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# File generati dagli esercizi Java
+watchlist_aggiornata.json
+anteprima_discord.html
+scheda_gioco.html
+torneo.html
+torneo_aggiornato.md
+chat_log.html
+chat_esportata.md
+chat_esportata.html
+*.class
+
+# Soluzioni riservate al docente (solo su Google Drive con permessi ristretti)
+esercizi-java-json/soluzioni/
+esercizi-java-markdown/soluzioni/
