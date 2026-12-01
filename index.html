@@ -1076,6 +1076,86 @@ public class GestoreNotifiche {
         </p>
       </div>
 
+      <!-- DIFFERENZA TRA DOCUMENTO BEN FORMATO E DOCUMENTO VALIDO + STRUMENTI ESTERNI -->
+      <div class="card" style="border-left: 6px solid var(--accent-green);">
+        <div class="card-header">
+          <h3 class="card-title">✅ Documento Ben Formato vs Documento Valido (e Strumenti di Verifica)</h3>
+          <span class="badge-tag" style="background: var(--accent-green); color: #070b14;">SINTASSI VS SCHEMA</span>
+        </div>
+
+        <p style="margin-bottom: 1rem;">
+          Quando si lavora con <strong>XML</strong> (e analogamente con <strong>JSON</strong>), è fondamentale non confondere due livelli diversi di correttezza: un file può essere sintatticamente perfetto ma contenere comunque dati rifiutati dal server.
+        </p>
+
+        <div class="grid-2" style="margin-bottom: 1rem;">
+          <!-- Ben formato -->
+          <div class="case-study-box" style="margin: 0; border-left: 5px solid var(--accent-blue);">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; flex-wrap: wrap;">
+              <h4 style="font-size: 1.06rem; color: var(--accent-blue); margin: 0;">1. Documento Ben Formato (<em>Well-Formed</em>)</h4>
+              <span class="badge-tag" style="background: var(--accent-blue); color: #070b14;">SOLO SINTASSI</span>
+            </div>
+            <p style="font-size: 0.94rem; margin-bottom: 0.5rem;">
+              Rispetta tutte le <strong>regole sintattiche</strong> del linguaggio, quindi un parser riesce a leggerlo senza andare in errore:
+            </p>
+            <ul class="accessible-list" style="font-size: 0.92rem;">
+              <li><strong>In XML</strong>: un unico elemento radice (<em>root</em>), ogni tag aperto è chiuso correttamente (<code>&lt;tag&gt;...&lt;/tag&gt;</code>), annidamento corretto, distinzione maiuscole/minuscole, attributi sempre tra virgolette (<code>id="1"</code>).</li>
+              <li><strong>In JSON</strong>: chiavi tra doppi apici, nessuna virgola finale, parentesi <code>{}</code>/<code>[]</code> bilanciate e tipi corretti.</li>
+            </ul>
+          </div>
+
+          <!-- Valido -->
+          <div class="case-study-box" style="margin: 0; border-left: 5px solid var(--accent-green);">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; flex-wrap: wrap;">
+              <h4 style="font-size: 1.06rem; color: var(--accent-green); margin: 0;">2. Documento Valido (<em>Valid</em>)</h4>
+              <span class="badge-tag" style="background: var(--accent-green); color: #070b14;">SINTASSI + SCHEMA</span>
+            </div>
+            <p style="font-size: 0.94rem; margin-bottom: 0.5rem;">
+              È <strong>già ben formato</strong> e in più rispetta un <strong>contratto formale (schema)</strong> che definisce struttura, campi obbligatori, ordine e tipi di dato ammessi:
+            </p>
+            <ul class="accessible-list" style="font-size: 0.92rem;">
+              <li><strong>In XML</strong>: validato rispetto a una <strong>DTD</strong> (<em>Document Type Definition</em>) o a un <strong>XML Schema (XSD)</strong>.</li>
+              <li><strong>In JSON</strong>: validato rispetto a un <strong>JSON Schema</strong> (es. campo <code>"temperatura"</code> obbligatorio e di tipo <code>number</code>).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="status-banner status-ok" style="margin-bottom: 1.15rem;">
+          <strong>💡 Esempio chiave:</strong> <code>&lt;sensore&gt;&lt;temperatura&gt;ciao&lt;/temperatura&gt;&lt;/sensore&gt;</code> è <strong>ben formato</strong> (i tag sono aperti e chiusi correttamente), ma è <strong>NON valido</strong> se lo schema XSD richiede che <code>&lt;temperatura&gt;</code> sia un numero decimale (<code>xs:decimal</code>).<br>
+          <strong>Regola d'oro:</strong> ogni documento <em>valido</em> è sempre <em>ben formato</em>, ma un documento <em>ben formato</em> non è necessariamente <em>valido</em>.
+        </div>
+
+        <!-- Strumenti Esterni di Verifica e Validazione -->
+        <div class="case-study-box" style="margin: 0;">
+          <h4 class="case-study-title" style="color: var(--accent-green); margin-bottom: 0.65rem;">🛠️ Strumenti Esterni Online per Controllo Sintassi e Validazione</h4>
+          <p style="font-size: 0.93rem; margin-bottom: 0.85rem; color: var(--text-muted);">
+            Usa questi validatori gratuiti nel browser per verificare se i tuoi file sono ben formati o validi rispetto a uno schema:
+          </p>
+          <div class="grid-3">
+            <div>
+              <h5 style="color: var(--accent-amber); margin-bottom: 0.45rem; font-size: 0.96rem;">XML (Well-Formed &amp; XSD)</h5>
+              <ul class="accessible-list" style="font-size: 0.9rem;">
+                <li><a href="https://www.freeformatter.com/xml-validator-xsd.html" target="_blank" rel="noopener noreferrer" style="color: var(--accent-blue); font-weight: 700;">FreeFormatter XML/XSD Validator ↗</a> — verifica sintassi XML e validazione con schema XSD.</li>
+                <li><a href="https://codebeautify.org/xmlvalidator" target="_blank" rel="noopener noreferrer" style="color: var(--accent-blue); font-weight: 700;">CodeBeautify XML Validator ↗</a> — controllo errori sintattici e formattazione ad albero.</li>
+              </ul>
+            </div>
+            <div>
+              <h5 style="color: var(--accent-green); margin-bottom: 0.45rem; font-size: 0.96rem;">JSON &amp; JSON Schema</h5>
+              <ul class="accessible-list" style="font-size: 0.9rem;">
+                <li><a href="https://jsonlint.com/" target="_blank" rel="noopener noreferrer" style="color: var(--accent-blue); font-weight: 700;">JSONLint ↗</a> — controlla subito se un documento JSON è ben formato.</li>
+                <li><a href="https://www.jsonschemavalidator.net/" target="_blank" rel="noopener noreferrer" style="color: var(--accent-blue); font-weight: 700;">JSON Schema Validator ↗</a> — verifica la validità di un JSON rispetto a un JSON Schema.</li>
+              </ul>
+            </div>
+            <div>
+              <h5 style="color: var(--accent-indigo); margin-bottom: 0.45rem; font-size: 0.96rem;">Markdown Live Preview</h5>
+              <ul class="accessible-list" style="font-size: 0.9rem;">
+                <li><a href="https://dillinger.io/" target="_blank" rel="noopener noreferrer" style="color: var(--accent-blue); font-weight: 700;">Dillinger ↗</a> — editor Markdown online con anteprima HTML immediata ed export.</li>
+                <li><a href="https://stackedit.io/app#" target="_blank" rel="noopener noreferrer" style="color: var(--accent-blue); font-weight: 700;">StackEdit ↗</a> — editor Markdown avanzato con tabelle GFM e sync Google Drive/GitHub.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- CASO STUDIO 5: SMART HOME IoT & MISURAZIONE PESO BYTE -->
       <div class="card">
         <div class="card-header">
