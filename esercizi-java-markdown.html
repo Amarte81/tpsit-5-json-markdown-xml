@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>TPSIT 5ª — Laboratorio Esercizi Markdown in Java (CommonMark &amp; Socket)</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* Stili dedicati alla pagina del laboratorio Java + CommonMark (compatibili con high-legibility) */
+    .lab-hero {
+      background: linear-gradient(135deg, rgba(129, 140, 248, 0.16), rgba(56, 189, 248, 0.12));
+      border: 2px solid var(--accent-indigo);
+      border-radius: 14px;
+      padding: 1.5rem 1.75rem;
+      margin: 1.1rem 0 1.8rem;
+    }
+    .lab-flow {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.9rem;
+      margin-top: 1.1rem;
+    }
+    .lab-step-pill {
+      background: var(--bg-card);
+      border: 2px solid var(--border-color);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+      text-decoration: none;
+      color: var(--text-main);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+    .lab-step-pill:hover {
+      border-color: var(--accent-indigo);
+      transform: translateY(-2px);
+    }
+    .lab-step-num {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--accent-indigo);
+      letter-spacing: 0.05em;
+    }
+    .lab-step-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+    }
+    .lab-step-sub {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    .cmd-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      background: var(--bg-code);
+      color: #38bdf8;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.65rem 0.9rem;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      overflow-x: auto;
+      margin: 0.6rem 0;
+    }
+    .cmd-bar code {
+      white-space: pre;
+      background: transparent;
+      color: #38bdf8;
+    }
+    .copy-btn {
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 0.35rem 0.7rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .copy-btn:hover {
+      border-color: var(--accent-indigo);
+      color: var(--accent-indigo);
+    }
+    .file-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin: 0.9rem 0 1rem;
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.8rem 0;
+      font-size: 0.92rem;
+    }
+    .data-table th, .data-table td {
+      border: 1px solid var(--border-color);
+      padding: 0.6rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    .data-table th {
+      background: var(--bg-elevated);
+      color: var(--accent-indigo);
+      font-weight: 800;
+    }
+    .table-scroll {
+      overflow-x: auto;
+    }
+    .callout {
+      border-left: 5px solid var(--accent-amber);
+      background: var(--bg-elevated);
+      border-radius: 8px;
+      padding: 0.9rem 1.1rem;
+      margin: 1rem 0;
+      font-size: 0.94rem;
+    }
+    .callout.info { border-left-color: var(--accent-indigo); }
+    .callout.success { border-left-color: var(--accent-green); }
+    .callout.danger { border-left-color: var(--accent-red); }
+    details.code-disclosure {
+      margin: 0.9rem 0;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      padding: 0.75rem 1rem;
+    }
+    details.code-disclosure summary {
+      cursor: pointer;
+      font-weight: 800;
+      color: var(--accent-indigo);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    details.code-disclosure summary::-webkit-details-marker { display: none; }
+    .code-scroll {
+      max-height: 460px;
+      overflow: auto;
+      margin-top: 0.75rem;
+    }
+    .proto-dir {
+      display: inline-block;
+      padding: 0.15rem 0.45rem;
+      border-radius: 5px;
+      font-weight: 800;
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+    .proto-cs { background: rgba(129, 140, 248, 0.22); color: var(--accent-indigo); }
+    .proto-sc { background: rgba(34, 197, 94, 0.2); color: var(--accent-green); }
+    .questions-list {
+      padding-left: 1.3rem;
+      margin-top: 0.5rem;
+    }
+    .questions-list li {
+      margin-bottom: 0.4rem;
+    }
+    @media (max-width: 960px) {
+      .lab-flow { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .lab-flow { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =======================================================================
+       STICKY HEADER & NAVIGAZIONE RAPIDA
+       ======================================================================= -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand-wrap">
+          <span class="badge-tag" style="background: var(--accent-indigo); color: #ffffff;">LABORATORIO JAVA • COMMONMARK</span>
+          <h1>Esercizi Introduttivi Markdown in Java</h1>
+        </div>
+        <div class="header-controls">
+          <a href="index.html#integrazione-java-markdown" class="btn btn-primary" title="Torna alla sezione Integrazione Java Markdown della lezione">
+            ⬅️ Torna alla Lezione
+          </a>
+          <button id="btnToggleLegibility" class="btn btn-secondary" type="button" title="Modalità Alta Leggibilità per PDP/DSA">
+            👁️ Alta Leggibilità (DSA/PDP)
+          </button>
+          <button id="btnPrintWorksheet" class="btn btn-secondary" type="button" title="Stampa o Salva in PDF">
+            🖨️ Stampa Scheda
+          </button>
+        </div>
+      </div>
+
+      <nav class="sticky-subnav" aria-label="Navigazione tra gli esercizi Markdown">
+        <a href="#setup-mappa" class="nav-link-btn">⚙️ Setup &amp; Mappa</a>
+        <a href="#esempio-00" class="nav-link-btn">📖 00: Esempio Discord</a>
+        <a href="#esercizio-01" class="nav-link-btn">✏️ 01: Scheda Gioco</a>
+        <a href="#esercizio-02" class="nav-link-btn">✏️ 02: Portale Torneo</a>
+        <a href="#esercizio-03" class="nav-link-btn" style="border-color: var(--accent-green);">🌐 03: MarkChat Socket</a>
+        <a href="#docente" class="nav-link-btn" style="border-color: var(--accent-amber);">🔑 Soluzioni Docente</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- BARRA AVANZAMENTO CHECKLIST ESERCIZI -->
+  <div class="global-progress-wrap">
+    <div class="progress-inner">
+      <span id="labProgressLabel">Progresso Laboratorio: <strong>0%</strong></span>
+      <div class="progress-track" aria-label="Progresso passi completati">
+        <div id="labProgressBar" class="progress-bar-fill"></div>
+      </div>
+      <span id="labStepsBadge">Passi completati: 0 / 22</span>
+    </div>
+  </div>
+
+  <main class="container">
+
+    <!-- HERO INTRODUTTIVO -->
+    <section class="lab-hero">
+      <div class="part-meta">
+        <span class="badge-tag" style="background: var(--accent-indigo); color: #ffffff;">PERCORSO PROGRESSIVO</span>
+        <span class="badge-tag" style="background: var(--accent-green); color: #070b14;">JAVA 17+ • ZERO MAVEN</span>
+        <span class="badge-tag">COLLEGATO A: PARTE 2 MARKDOWN</span>
+      </div>
+      <h2 class="part-title">📝 Dal primo parser Markdown a una chatroom stile Discord su Socket TCP</h2>
+      <p class="part-desc">
+        Questa pagina accompagna la <strong>Parte 2 — Markdown</strong> della lezione principale.
+        Partiamo da un esempio completo e commentato su un annuncio <strong>Discord</strong>, passiamo a due esercizi guidati su <strong>videogiochi e tornei esports</strong> (prima costrutti base, poi tutte le estensioni GFM, YAML front matter, TOC automatico, <code>AttributeProvider</code> e <code>MarkdownRenderer</code>) e arriviamo a <strong>MarkChat</strong>, una chat Markdown multi-utente su <strong>socket TCP</strong> con anteprima HTML live sicura da XSS.
+      </p>
+
+      <div class="lab-flow">
+        <a href="#esempio-00" class="lab-step-pill">
+          <span class="lab-step-num">00 • Esempio (20m)</span>
+          <span class="lab-step-title">💬 Annuncio Discord</span>
+          <span class="lab-step-sub">Parser, AST, HTML, testo puro, Visitor, XSS</span>
+        </a>
+        <a href="#esercizio-01" class="lab-step-pill">
+          <span class="lab-step-num">01 • Guidato (45m)</span>
+          <span class="lab-step-title">🎮 Scheda Gioco</span>
+          <span class="lab-step-sub">Variante guidata: classi base, AST e sicurezza</span>
+        </a>
+        <a href="#esercizio-02" class="lab-step-pill">
+          <span class="lab-step-num">02 • Guidato (90m)</span>
+          <span class="lab-step-title">🏆 Portale Torneo</span>
+          <span class="lab-step-sub">File, GFM, YAML, TOC, AttributeProvider, AST→MD</span>
+        </a>
+        <a href="#esercizio-03" class="lab-step-pill" style="border-color: var(--accent-green);">
+          <span class="lab-step-num" style="color: var(--accent-green);">03 • Socket (90m)</span>
+          <span class="lab-step-title">🌐 MarkChat TCP</span>
+          <span class="lab-step-sub">Chat Markdown multi-thread, HTML live &amp; /export</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SETUP E MAPPA DI RIFERIMENTO
+         ======================================================================= -->
+    <section id="setup-mappa" class="card">
+      <div class="card-header">
+        <h2 class="card-title">⚙️ Requisiti, Avvio Rapido e Mappa Markdown ↔ AST Java</h2>
+        <span class="badge-tag">SCHEDA DI RIFERIMENTO</span>
+      </div>
+
+      <p style="margin-bottom: 0.75rem;">
+        La libreria <strong>commonmark-java 0.24.0</strong> (core + 4 estensioni GFM e YAML Front Matter) è già inclusa nel repository in <code>esercizi-java-markdown/lib/</code>: non serve connessione a Internet né Maven.
+        Ogni esercizio è un <strong>singolo file <code>.java</code></strong> eseguibile direttamente (Java 17+). Mantieni le virgolette attorno a <code>"../lib/*"</code> su Windows, Linux e macOS.
+      </p>
+
+      <div class="cmd-bar">
+        <code id="cmdBase">java -cp "../lib/*" NomeFile.java</code>
+        <button class="copy-btn" type="button" data-copy="cmdBase">📋 Copia</button>
+      </div>
+
+      <div class="file-actions">
+        <a class="btn btn-primary" href="esercizi-java-markdown/lib/commonmark-0.24.0.jar" download>⬇️ Scarica commonmark-0.24.0.jar</a>
+        <a class="btn btn-secondary" href="https://github.com/Amarte81/tpsit-5-json-markdown-xml/tree/main/esercizi-java-markdown/lib" target="_blank" rel="noopener">📦 Tutti i 5 JAR (lib/)</a>
+        <a class="btn btn-secondary" href="https://github.com/Amarte81/tpsit-5-json-markdown-xml/tree/main/esercizi-java-markdown" target="_blank" rel="noopener">📂 Apri cartella su GitHub</a>
+      </div>
+
+      <div class="table-scroll" style="margin-top: 1rem;">
+        <h3 style="font-size: 1.05rem; color: var(--accent-blue); margin-bottom: 0.4rem;">🗺️ Mappa Sintassi Markdown ↔ Nodo AST ↔ HTML</h3>
+        <table class="data-table">
+          <thead>
+            <tr><th>Markdown</th><th>Esempio</th><th>Nodo AST (<code>org.commonmark.node.*</code>)</th><th>HTML generato</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Titolo</td><td><code># Titolo</code> / <code>## Sezione</code></td><td><code>Heading</code> (<code>getLevel()</code>)</td><td><code>&lt;h1&gt;…&lt;/h1&gt;</code>, <code>&lt;h2&gt;…&lt;/h2&gt;</code></td></tr>
+            <tr><td>Paragrafo</td><td><code>Testo normale</code></td><td><code>Paragraph</code> + <code>Text</code></td><td><code>&lt;p&gt;…&lt;/p&gt;</code></td></tr>
+            <tr><td>Grassetto / Corsivo</td><td><code>**forte**</code> / <code>*enfasi*</code></td><td><code>StrongEmphasis</code> / <code>Emphasis</code></td><td><code>&lt;strong&gt;</code> / <code>&lt;em&gt;</code></td></tr>
+            <tr><td>Codice inline / Blocco</td><td><code>`main()`</code> / <code>```java ... ```</code></td><td><code>Code</code> / <code>FencedCodeBlock</code></td><td><code>&lt;code&gt;</code> / <code>&lt;pre&gt;&lt;code&gt;</code></td></tr>
+            <tr><td>Link / Immagine</td><td><code>[GitHub](https://...)</code></td><td><code>Link</code> / <code>Image</code> (<code>getDestination()</code>)</td><td><code>&lt;a href="…"&gt;</code> / <code>&lt;img src="…"&gt;</code></td></tr>
+            <tr><td>Liste &amp; Citazione</td><td><code>- voce</code> / <code>&gt; frase</code></td><td><code>BulletList</code>, <code>OrderedList</code>, <code>BlockQuote</code></td><td><code>&lt;ul&gt;&lt;li&gt;</code> / <code>&lt;blockquote&gt;</code></td></tr>
+            <tr><td>Tabella <em>(GFM)</em></td><td><code>| Col | Col |</code></td><td><code>TableBlock</code>, <code>TableRow</code>, <code>TableCell</code></td><td><code>&lt;table&gt;…&lt;/table&gt;</code></td></tr>
+            <tr><td>Barrato <em>(GFM)</em></td><td><code>~~vecchio~~</code></td><td><code>Strikethrough</code> (<code>CustomNode</code>)</td><td><code>&lt;del&gt;…&lt;/del&gt;</code></td></tr>
+            <tr><td>Checklist <em>(GFM)</em></td><td><code>- [x] fatto</code></td><td><code>TaskListItemMarker</code> (<code>isChecked()</code>)</td><td><code>&lt;input type="checkbox"&gt;</code></td></tr>
+            <tr><td>Metadati <em>(YAML)</em></td><td><code>---\ntitolo: ...\n---</code></td><td><code>YamlFrontMatterBlock</code></td><td><em>(nascosto in HTML, letto in Java)</em></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-scroll" style="margin-top: 1.35rem;">
+        <h3 style="font-size: 1.05rem; color: var(--accent-indigo); margin-bottom: 0.4rem;">🧰 Classi e Costrutti CommonMark del Percorso</h3>
+        <table class="data-table">
+          <thead>
+            <tr><th style="min-width: 190px;">Costrutto CommonMark</th><th>A cosa serve (spiegazione e uso pratico)</th><th style="width: 72px;">Es.</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>Parser</code></td>
+              <td>
+                È il <strong>motore di parsing</strong> (thread-safe e riutilizzabile: <code>Parser.builder().build()</code>).<br />
+                • <code>parser.parse(stringaMd)</code> trasforma il testo Markdown in un albero sintattico (<strong>AST</strong>) la cui radice è un nodo <code>Document</code>.<br />
+                • Con <code>.extensions(estensioni)</code> abilita tabelle, barrato, checklist e metadati YAML.
+              </td>
+              <td>00–03</td>
+            </tr>
+            <tr>
+              <td><code>Node</code> / <code>Document</code></td>
+              <td>
+                <strong>Nodo base dell'AST</strong>: ogni elemento del documento (titolo, paragrafo, link, lista…) è un oggetto <code>Node</code> collegato ai figli (<code>getFirstChild()</code>) e ai fratelli (<code>getNext()</code>). Sullo stesso <code>Node</code> puoi eseguire rendering HTML, testo puro e analisi senza ri-analizzare la stringa.
+              </td>
+              <td>00–03</td>
+            </tr>
+            <tr>
+              <td><code>HtmlRenderer</code></td>
+              <td>
+                <strong>Renderer verso HTML</strong> (<code>HtmlRenderer.builder()...build()</code>).<br />
+                • <code>.escapeHtml(true)</code>: neutralizza eventuali tag <code>&lt;script&gt;</code> o <code>&lt;img onerror=...&gt;</code> scritti dall'utente (difesa <strong>XSS</strong>).<br />
+                • <code>.sanitizeUrls(true)</code>: blocca schemi pericolosi come <code>javascript:alert(1)</code> nei link.
+              </td>
+              <td>00–03</td>
+            </tr>
+            <tr>
+              <td><code>TextContentRenderer</code></td>
+              <td>
+                <strong>Estrattore di testo puro</strong>: converte l'AST in testo semplice eliminando <code>#</code>, <code>**</code>, <code>`</code> ecc. Perfetto per <strong>notifiche push</strong> (stile Discord/WhatsApp), anteprime brevi, ricerca full-text e conteggio preciso delle parole.
+              </td>
+              <td>00, 01</td>
+            </tr>
+            <tr>
+              <td><code>AbstractVisitor</code></td>
+              <td>
+                <strong>Pattern Visitor sull'AST</strong>: permette di attraversare il documento e reagire solo ai nodi che interessano (<code>visit(Heading)</code>, <code>visit(Link)</code>, <code>visit(Code)</code>, <code>visit(CustomNode)</code>) senza usare regex fragili.<br />
+                <em>Regola chiave:</em> chiama sempre <code>visitChildren(nodo)</code> per scendere nei nodi annidati.
+              </td>
+              <td>00–03</td>
+            </tr>
+            <tr>
+              <td><code>Extension</code> (GFM &amp; YAML)</td>
+              <td>
+                <strong>Estensioni modulari</strong> passate sia al <code>Parser</code> sia al <code>Renderer</code>:<br />
+                • <code>TablesExtension.create()</code> (tabelle GitHub)<br />
+                • <code>StrikethroughExtension.create()</code> (<code>~~barrato~~</code>)<br />
+                • <code>TaskListItemsExtension.create()</code> (checklist <code>- [x]</code> / <code>- [ ]</code>)<br />
+                • <code>YamlFrontMatterExtension.create()</code> (intestazione metadati YAML).
+              </td>
+              <td>02, 03</td>
+            </tr>
+            <tr>
+              <td><code>YamlFrontMatterVisitor</code></td>
+              <td>
+                <strong>Lettore di metadati</strong>: dopo <code>doc.accept(yamlVisitor)</code>, il metodo <code>getData()</code> restituisce una <code>Map&lt;String, List&lt;String&gt;&gt;</code> con titolo, autore, data e tag definiti tra <code>---</code> in testa al file <code>.md</code> (stile Obsidian, Jekyll, Hugo).
+              </td>
+              <td>02</td>
+            </tr>
+            <tr>
+              <td><code>AttributeProvider</code></td>
+              <td>
+                <strong>Personalizzazione dei tag HTML</strong> tramite <code>.attributeProviderFactory(...)</code>: consente di iniettare attributi extra come <code>id="..."</code> sui titoli (per ancore dell'indice), <code>target="_blank" rel="noopener noreferrer"</code> sui link esterni o classi CSS sulle tabelle.
+              </td>
+              <td>02</td>
+            </tr>
+            <tr>
+              <td><code>MarkdownRenderer</code></td>
+              <td>
+                <strong>Rendering inverso (AST → Markdown)</strong>: trasforma un albero di nodi costruito o modificato in Java (<code>new Heading()</code>, <code>new BulletList()</code>, <code>new Link(...)</code>) di nuovo in una stringa Markdown pulita e sintatticamente valida.
+              </td>
+              <td>02</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         00 — ESEMPIO COMMENTATO COMPLETO (DISCORD)
+         ======================================================================= -->
+    <section id="esempio-00" class="card" style="border-left: 6px solid var(--accent-indigo);">
+      <div class="card-header">
+        <h2 class="card-title">📖 00 — Esempio Commentato: "Annuncio &amp; Patch Notes" (stile Discord)</h2>
+        <span class="badge-tag" style="background: var(--accent-indigo); color: #ffffff;">ESEMPIO GUIDA • 20 MIN</span>
+      </div>
+
+      <p style="margin-bottom: 0.8rem;">
+        Quando scrivi <code>**GG!**</code> su <strong>Discord</strong> o leggi un <code>README.md</code> su <strong>GitHub</strong>, il testo è Markdown.
+        Questo esempio mostra l'intero ciclo in Java: <strong>stringa Markdown → parsing in AST → HTML → testo puro per notifiche → analisi con <code>AbstractVisitor</code> → protezione XSS → salvataggio di <code>anteprima_discord.html</code></strong>.
+      </p>
+
+      <div class="cmd-bar">
+        <code id="cmd00">cd 00-esempio-discord &amp;&amp; java -cp "../lib/*" EsempioDiscord.java</code>
+        <button class="copy-btn" type="button" data-copy="cmd00">📋 Copia</button>
+      </div>
+
+      <div class="file-actions">
+        <a class="btn btn-primary" href="esercizi-java-markdown/00-esempio-discord/EsempioDiscord.java" download>⬇️ Scarica EsempioDiscord.java</a>
+        <a class="btn btn-secondary" href="https://github.com/Amarte81/tpsit-5-json-markdown-xml/blob/main/esercizi-java-markdown/00-esempio-discord/EsempioDiscord.java" target="_blank" rel="noopener">👁️ Apri su GitHub</a>
+      </div>
+
+      <div class="callout info">
+        <strong>📏 Le 4 regole d'oro di CommonMark in Java:</strong><br />
+        1) <strong>Parser e Renderer si creano una volta e si riusano</strong> (sono thread-safe, proprio come <code>Gson</code>).<br />
+        2) <strong>Prima si fa il parsing (<code>Node</code>), poi si lavora sull'albero</strong>: sullo stesso AST puoi lanciare HTML, testo puro e <code>Visitor</code>.<br />
+        3) <strong>Mai fidarsi del Markdown scritto dagli utenti</strong>: in web e chat abilita sempre <code>escapeHtml(true)</code> e <code>sanitizeUrls(true)</code>.<br />
+        4) <strong>CommonMark core ≠ GFM</strong>: tabelle, <code>~~barrato~~</code> e checklist sono estensioni opzionali (esercizio 02).
+      </div>
+
+      <details class="code-disclosure" open>
+        <summary>
+          <span>💻 Codice completo e commentato (estratto): <code>EsempioDiscord.java</code></span>
+          <button class="copy-btn" type="button" data-copy="codeEx00" onclick="event.stopPropagation()">📋 Copia Codice</button>
+        </summary>
+        <div class="code-scroll">
+          <pre id="codeEx00" class="code-box">import org.commonmark.node.*;
+import org.commonmark.parser.Parser;
+import org.commonmark.renderer.html.HtmlRenderer;
+import org.commonmark.renderer.text.TextContentRenderer;
+
+public class EsempioDiscord {
+    public static void main(String[] args) throws Exception {
+        // PASSO 1 - Stringa Markdown (text block Java 15+)
+        String markdown = """
+                # Patch 2.4 - Stagione Neon
+                Benvenuti nel server **5A Gaming**!
+                - Nuova mappa **Cyber Arena**
+                - Fix al comando `/spawn`
+                Leggi il [regolamento](https://github.com/Amarte81)!
+                """;
+
+        // PASSO 2 - PARSING: stringa Markdown -> AST (albero di Node)
+        Parser parser = Parser.builder().build();
+        Node documento = parser.parse(markdown);
+
+        // PASSO 3 - RENDERING HTML (per il browser)
+        HtmlRenderer htmlRenderer = HtmlRenderer.builder().build();
+        String html = htmlRenderer.render(documento);
+
+        // PASSO 4 - TESTO PURO (es. per notifiche push sul telefono)
+        TextContentRenderer textRenderer = TextContentRenderer.builder().build();
+        String testoPuro = textRenderer.render(documento);
+
+        // PASSO 5 - ISPEZIONE AST con AbstractVisitor (niente regex!)
+        documento.accept(new AbstractVisitor() {
+            @Override
+            public void visit(Heading h) {
+                System.out.println("Titolo H" + h.getLevel());
+                visitChildren(h); // continua la visita nei nodi figli
+            }
+            @Override
+            public void visit(Link l) {
+                System.out.println("Link: " + l.getDestination());
+                visitChildren(l);
+            }
+        });
+
+        // PASSO 6 - SICUREZZA XSS: neutralizza &lt;script&gt; e javascript:...
+        HtmlRenderer htmlSicuro = HtmlRenderer.builder()
+                .escapeHtml(true)
+                .sanitizeUrls(true)
+                .build();
+        String sospetto = "Ciao! &lt;script&gt;alert('XSS')&lt;/script&gt; [Premio](javascript:alert(1))";
+        System.out.println(htmlSicuro.render(parser.parse(sospetto)));
+    }
+}</pre>
+        </div>
+      </details>
+
+      <h3 style="font-size: 1rem; color: var(--accent-amber); margin-top: 0.9rem;">❓ Domande di controllo (Esempio 00)</h3>
+      <ol class="questions-list">
+        <li>Perché è meglio usare un albero sintattico (<strong>AST</strong>) invece di convertire Markdown in HTML con dei <code>replace(...)</code>?</li>
+        <li>A cosa serve <code>TextContentRenderer</code> in un'app reale come Discord o WhatsApp?</li>
+        <li>Cosa succede se un utente scrive <code>&lt;script&gt;alert('hack')&lt;/script&gt;</code> e il server <strong>non</strong> usa <code>escapeHtml(true)</code>?</li>
+        <li>Perché dentro <code>visit(Heading h)</code> conviene chiamare anche <code>visitChildren(h)</code>?</li>
+      </ol>
+    </section>
+
+    <!-- =======================================================================
+         01 — ESERCIZIO GUIDATO 1: LA SCHEDA DEL MIO VIDEOGIOCO PREFERITO
+         ======================================================================= -->
+    <section id="esercizio-01" class="card" style="border-left: 6px solid var(--accent-blue);">
+      <div class="card-header">
+        <h2 class="card-title">✏️ 01 — Esercizio Guidato: "La scheda del mio videogioco preferito"</h2>
+        <span class="badge-tag">VARIANTE BASE • 45 MIN</span>
+      </div>
+
+      <p style="margin-bottom: 0.8rem;">
+        <strong>Variante guidata dell'esempio 00:</strong> costruisci il generatore per la scheda del tuo videogioco preferito (stile README GitHub / pagina Steam) usando <code>Parser</code>, <code>Node</code>, <code>HtmlRenderer</code>, <code>TextContentRenderer</code> e <code>AbstractVisitor</code>.
+        Il file di partenza <strong>compila già</strong>: togli i <code>//</code> un passo alla volta e riempi gli spazi <code>___</code>.
+      </p>
+
+      <div class="cmd-bar">
+        <code id="cmd01">cd 01-scheda-gioco &amp;&amp; java -cp "../lib/*" SchedaGiocoApp.java</code>
+        <button class="copy-btn" type="button" data-copy="cmd01">📋 Copia</button>
+      </div>
+
+      <div class="file-actions">
+        <a class="btn btn-primary" href="esercizi-java-markdown/01-scheda-gioco/SchedaGiocoApp.java" download>⬇️ Scarica SchedaGiocoApp.java</a>
+        <a class="btn btn-secondary" href="https://github.com/Amarte81/tpsit-5-json-markdown-xml/blob/main/esercizi-java-markdown/01-scheda-gioco/README.md" target="_blank" rel="noopener">📄 Traccia completa (README)</a>
+      </div>
+
+      <div class="grid-2" style="margin-top: 0.8rem;">
+        <div>
+          <h3 style="font-size: 1rem; color: var(--accent-blue); margin-bottom: 0.4rem;">🪜 Checklist dei 7 passi</h3>
+          <label class="checklist-step"><input type="checkbox" class="lab-check" data-id="md-e1-1" /><span><strong>Passo 1:</strong> Personalizza il text block <code>schedaMd</code> con il tuo gioco (titoli, grassetto, corsivo, lista, citazione, codice, 2 link).</span></label>
+          <label class="checklist-step"><input type="checkbox" class="lab-check" data-id="md-e1-2" /><span><strong>Passo 2:</strong> Fai il parsing con <code>Parser.builder().build()</code> e conta i blocchi principali (<code>getFirstChild()</code> → <code>getNext()</code>).</span></label>
+          <label class="checklist-step"><input type="checkbox" class="lab-check" data-id="md-e1-3" /><span><strong>Passo 3:</strong> Renderizza in HTML e confronta la lunghezza in caratteri tra Markdown e HTML.</span></label>
+          <label class="checklist-step"><input type="checkbox" class="lab-check" data-id="md-e1-4" /><span><strong>Passo 4:</strong> Estrai il testo puro con <code>TextContentRenderer</code>, genera un'anteprima da 100 caratteri e conta le parole.</span></label>
+          <label class="checklist-step"><input type="checkbox" class="lab-check" data-id="md-e1-5" /><span><strong>Passo 5:</strong> Scrivi un <code>AbstractVisitor</code> che raccoglie titoli (<code>Heading</code>), link (<code>Link</code>), grassetti e blocchi di codice.</span></label>
+          <label class="checklist-step"><input type="checkbox" class="lab-check" data-id="md-e1-6" /><span><strong>Passo 6:</strong> Neutralizza una recensione con XSS (<code>&lt;img onerror=...&gt;</code> e <code>javascript:...</code>) usando <code>escapeHtml(true)</code> e <code>sanitizeUrls(true)</code>.</span></label>
+          <label class="checklist-step"><input type="checkbox" class="lab-check" data-id="md-e1-7" /><span><strong>Passo 7:</strong> Salva la pagina completa in <code>scheda_gioco.html</code> (UTF-8) e aprila nel browser.</span></label>
+        </div>
+
+        <div>
+          <h3 style="font-size: 1rem; color: var(--accent-indigo); margin-bottom: 0.4rem;">Output atteso (parziale)</h3>
+          <pre class="code-box">PASSO 2 - AST creato: Document (blocchi principali: 8)
+
+PASSO 3 - Confronto lunghezze:
+  Markdown = 620 caratteri  |  HTML = 839 caratteri
+
+PASSO 4 - Anteprima notifica (max 100 caratteri):
+  Hollow Knight Hollow Knight e' un metroidvania indie...
+  Parole stimate: 82
+
+PASSO 5 - Analisi AST:
+  Titoli (3): [H1: Hollow Knight, H2: Perche' giocarci, ...]
+  Link   (2): [https://www.hollowknight.com, ...]
+  Grassetti : 3  |  Blocchi di codice: 1
+
+PASSO 6 - Test sicurezza XSS:
+  [SICURO] &lt;p&gt;Gioco bellissimo! &amp;lt;img src=x ...&amp;gt;</pre>
+
+          <div class="callout">
+            <strong>🚀 Sfida extra:</strong> Aggiungi un secondo <code>AbstractVisitor</code> che controlla se tutti i link iniziano con <code>https://</code> e stampa un avviso <code>[ATTENZIONE]</code> per quelli in chiaro (<code>http://</code>).
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         02 — ESERCIZIO GUIDATO 2: PORTALE DEL TORNEO ESPORTS DI CLASSE
+         ======================================================================= -->
+    <section id="esercizio-02" class="card" style="border-left: 6px solid var(--accent-indigo);">
+      <div class="card-header">
+        <h2 class="card-title">✏️ 02 — Esercizio Guidato: "Portale del Torneo Esports di Classe"</h2>
+        <span class="badge-tag" style="background: var(--accent-indigo); color: #ffffff;">TUTTE LE FUNZIONI ESSENZIALI • 90 MIN</span>
+      </div>
+
+      <p style="margin-bottom: 0.8rem;">
+        <strong>Evoluzione dell'esercizio 01:</strong> un vero <strong>mini generatore di siti statici</strong> (stile GitHub Pages / Obsidian Publish / Hugo) che legge il file <code>torneo.md</code>, abilita le <strong>estensioni GFM e YAML Front Matter</strong>, genera un <strong>indice cliccabile (TOC)</strong>, calcola lo stato della checklist, personalizza i tag HTML con <code>AttributeProvider</code> e costruisce nuovo Markdown da AST con <code>MarkdownRenderer</code>.
+      </p>
+
+      <div class="cmd-bar">
+        <code id="cmd02">cd 02-diario-torneo &amp;&amp; java -cp "../lib/*" TorneoSiteApp.java</code>
+        <button class="copy-btn" type="button" data-copy="cmd02">📋 Copia</button>
+      </div>
+
+      <div class="file-actions">
+        <a class="btn btn-primary" href="esercizi-java-markdown/02-diario-torneo/TorneoSiteApp.java" download>⬇️ Scarica TorneoSiteApp.java</a>
+        <a class="btn btn-secondary" href="esercizi-java-markdown/02-diario-torneo/torneo.md" download>⬇️ Scarica torneo.md</a>
+        <a class="btn btn-secondary" href="https://github.com/Amarte81/tpsit-5-json-markdown-xml/blob/main/esercizi-java-markdown/02-diario-torneo/README.md" target="_blank" rel="noopener">📄 Traccia completa (README)</a>
+      </div>
+
+      <div class="grid-2" style="margin-top: 0.8rem;">
+        <div>
+          <h3 style="font-size: 1rem; color: var(--accent-indigo); margin-bottom: 0.4rem;">🪜 Checklist dei 7 passi</h3>
+          <label class="checklist-step"><input type="checkbox" class="lab-check" data-id="md-e2-1" /><span><strong>Passo 1 (Estensioni):</strong> Configura <code>TablesExtension</code>, <code>StrikethroughExtension</code>, <code>TaskListItemsExtension</code> e <code>YamlFrontMatterExtension</code> nel <code>Parser</code>.</span></label>
+          <label class="checklist-step"><input type="checkbox" class="lab-check" data-id="md-e2-2" /><span><strong>Passo 2 (File UTF-8):</strong> Completa <code>caricaMarkdown()</code> con <code>Files.readString(..., StandardCharsets.UTF_8)</code> e gestione <code>IOException</code>.</span></label>
+          <label class="checklist-step"><input type="checkbox" class="lab-check" data-id="md-e2-3" /><span><strong>Passo 3 (YAML Front Matter):</strong> Estrai <code>titolo</code>, <code>autore</code>, <code>data</code> e <code>tag</code> con <code>YamlFrontMatterVisitor</code>.</span></label>
+          <label class="checklist-step"><input type="checkbox" class="lab-check" data-id="md-e2-4" /><span><strong>Passo 4 (Indice TOC):</strong> Genera automaticamente la lista dei titoli e gli slug (<code>#classifica-provvisoria</code>) con <code>AbstractVisitor</code>.</span></label>
+          <label class="checklist-step"><input type="checkbox" class="lab-check" data-id="md-e2-5" /><span><strong>Passo 5 (Checklist &amp; Audit):</strong> Conta i <code>TaskListItemMarker</code> completati (3/5 = 60%) e segnala link non-HTTPS e blocchi di codice.</span></label>
+          <label class="checklist-step"><input type="checkbox" class="lab-check" data-id="md-e2-6" /><span><strong>Passo 6 (<code>AttributeProvider</code>):</strong> Inietta <code>id</code> sui titoli, <code>target="_blank" rel="noopener noreferrer"</code> sui link esterni e <code>class="tabella-torneo"</code> sulle tabelle; esporta <code>torneo.html</code>.</span></label>
+          <label class="checklist-step"><input type="checkbox" class="lab-check" data-id="md-e2-7" /><span><strong>Passo 7 (AST → Markdown):</strong> Costruisci in Java la sezione "Aggiornamento Finale" (<code>Heading</code>, <code>Paragraph</code>, <code>BulletList</code>, <code>Link</code>) e salvala con <code>MarkdownRenderer</code> in <code>torneo_aggiornato.md</code>.</span></label>
+        </div>
+
+        <div>
+          <h3 style="font-size: 1rem; color: var(--accent-blue); margin-bottom: 0.4rem;">Estratto di <code>torneo.md</code></h3>
+          <pre class="code-box">---
+titolo: Torneo Esports 5ª Informatica 2026
+autore: Comitato Gaming 5A
+data: 2026-11-28
+tag: [esports, valorant, rocket-league]
+---
+
+# Torneo Esports 5ª Informatica
+
+| Pos | Squadra | Gioco | Punti |
+|:-:|:--|:--|:-:|
+| 1 | **NullPointer** | Valorant | 9 |
+| 4 | ~~LagInfinito~~ | Rocket League | 0 |
+
+## Checklist Organizzazione
+- [x] Prenotare il laboratorio 3
+- [ ] Stampare i badge finalisti</pre>
+
+          <h3 style="font-size: 1rem; color: var(--accent-green); margin: 1rem 0 0.4rem;">🤔 Quando usare cosa?</h3>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead><tr><th>Obiettivo</th><th>Strumento CommonMark</th></tr></thead>
+              <tbody>
+                <tr><td>Mostrare il testo sul web / browser</td><td><strong><code>HtmlRenderer</code></strong> (+ <code>escapeHtml</code>, <code>sanitizeUrls</code>)</td></tr>
+                <tr><td>Notifiche push, preview, conta parole</td><td><strong><code>TextContentRenderer</code></strong></td></tr>
+                <tr><td>Estrarre TOC, link, checklist, statistiche</td><td><strong><code>AbstractVisitor</code></strong> sull'AST</td></tr>
+                <tr><td>Aggiungere <code>id</code>, classi CSS, <code>target="_blank"</code></td><td><strong><code>AttributeProvider</code></strong></td></tr>
+                <tr><td>Generare o aggiornare file <code>.md</code> da Java</td><td>Costruzione AST + <strong><code>MarkdownRenderer</code></strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         03 — ESERCIZIO GUIDATO 3: MARKCHAT SU SOCKET TCP
+         ======================================================================= -->
+    <section id="esercizio-03" class="card" style="border-left: 6px solid var(--accent-green);">
+      <div class="card-header">
+        <h2 class="card-title">🌐 03 — Esercizio Guidato: "MarkChat" (stile Discord) su Socket TCP</h2>
+        <span class="badge-tag" style="background: var(--accent-green); color: #070b14;">MARKDOWN + SOCKET TCP • 90-135 MIN</span>
+      </div>
+
+      <p style="margin-bottom: 0.8rem;">
+        Ora il Markdown <strong>viaggia in rete</strong>: più studenti si collegano con il proprio client a un server TCP multi-thread (porta <code>5055</code>, UTF-8), inviano messaggi formattati in Markdown (<code>**grassetto**</code>, <code>*corsivo*</code>, <code>`codice`</code>, <code>~~barrato~~</code>, <code>[link](url)</code>), li vedono formattati con codici <strong>ANSI</strong> nel terminale e in diretta su una pagina web <code>chat_log.html</code> auto-aggiornante!
+      </p>
+
+      <div class="cmd-bar">
+        <code id="cmd03s"># Terminale 1 (Server):   cd 03-chat-markdown-socket &amp;&amp; java -cp "../lib/*" MarkChatServer.java</code>
+        <button class="copy-btn" type="button" data-copy="cmd03s">📋 Copia</button>
+      </div>
+      <div class="cmd-bar">
+        <code id="cmd03c"># Terminale 2 (Client):   cd 03-chat-markdown-socket &amp;&amp; java -cp "../lib/*" MarkChatClient.java localhost 5055</code>
+        <button class="copy-btn" type="button" data-copy="cmd03c">📋 Copia</button>
+      </div>
+
+      <div class="file-actions">
+        <a class="btn btn-primary" href="esercizi-java-markdown/03-chat-markdown-socket/MarkChatClient.java" download>⬇️ Scarica MarkChatClient.java</a>
+        <a class="btn btn-primary" href="esercizi-java-markdown/03-chat-markdown-socket/MarkChatServer.java" download>⬇️ Scarica MarkChatServer.java</a>
+        <a class="btn btn-secondary" href="https://github.com/Amarte81/tpsit-5-json-markdown-xml/blob/main/esercizi-java-markdown/03-chat-markdown-socket/README.md" target="_blank" rel="noopener">📄 Traccia completa (README)</a>
+      </div>
+
+      <h3 style="font-size: 1.05rem; color: var(--accent-green); margin: 1rem 0 0.4rem;">📡 Tabella del Protocollo Applicativo (1 comando per riga, UTF-8)</h3>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr><th>Direzione</th><th>Comando</th><th>Esempio</th><th>Significato</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><span class="proto-dir proto-cs">Client → Server</span></td><td><code>NICK &lt;nome&gt;</code></td><td><code>NICK Sara</code></td><td>Registrazione in chat</td></tr>
+            <tr><td><span class="proto-dir proto-cs">Client → Server</span></td><td><code>MSG &lt;markdown&gt;</code></td><td><code>MSG **GG!** Guarda `main()`</code></td><td>Invia messaggio Markdown</td></tr>
+            <tr><td><span class="proto-dir proto-cs">Client → Server</span></td><td><code>STATS</code></td><td><code>STATS</code></td><td>Richiede statistiche (messaggi, link, codici)</td></tr>
+            <tr><td><span class="proto-dir proto-cs">Client → Server</span></td><td><code>EXPORT</code></td><td><code>EXPORT</code></td><td>Richiede trascrizione completa in Markdown</td></tr>
+            <tr><td><span class="proto-dir proto-cs">Client → Server</span></td><td><code>QUIT</code></td><td><code>QUIT</code></td><td>Chiude la connessione</td></tr>
+            <tr><td><span class="proto-dir proto-sc">Server → Client</span></td><td><code>INFO &lt;testo&gt;</code></td><td><code>INFO Sara e' entrata! (online: 2)</code></td><td>Avviso di sistema</td></tr>
+            <tr><td><span class="proto-dir proto-sc">Server → Client</span></td><td><code>CHAT &lt;ora&gt;|&lt;nick&gt;|&lt;md&gt;</code></td><td><code>CHAT 10:15:02|Sara|**GG!**</code></td><td>Broadcast Markdown a tutti i client</td></tr>
+            <tr><td><span class="proto-dir proto-sc">Server → Client</span></td><td><code>BEGIN_MD</code> … <code>END_MD</code></td><td><em>(righe Markdown)</em></td><td>Blocco trascrizione per <code>/export</code></td></tr>
+            <tr><td><span class="proto-dir proto-sc">Server → Client</span></td><td><code>ERR &lt;motivo&gt;</code></td><td><code>ERR Devi prima fare NICK</code></td><td>Errore gestito senza crash</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout danger">
+        <strong>🔐 Sicurezza XSS in chat:</strong> Il server rigenera <code>chat_log.html</code> ad ogni messaggio. Usare <code>.escapeHtml(true)</code> e <code>.sanitizeUrls(true)</code> è obbligatorio: altrimenti qualunque studente potrebbe scrivere <code>MSG &lt;script&gt;alert('hack')&lt;/script&gt;</code> ed eseguire JavaScript sul browser alla LIM!
+      </div>
+
+      <div class="grid-2" style="margin-top: 1rem;">
+        <div>
+          <h3 style="font-size: 1rem; color: var(--accent-indigo); margin-bottom: 0.4rem;">🪜 Parte A — Client (<code>MarkChatClient.java</code>)</h3>
+          <label class="checklist-step"><input type="checkbox" class="lab-check" data-id="md-e3-a1" /><span><strong>TODO A1:</strong> Configura <code>StrikethroughExtension</code>, <code>PARSER</code> e <code>HTML_SICURO</code> (<code>escapeHtml</code> + <code>sanitizeUrls</code>).</span></label>
+          <label class="checklist-step"><input type="checkbox" class="lab-check" data-id="md-e3-a2" /><span><strong>TODO A2:</strong> Completa <code>formattaPerTerminale()</code> con <code>AbstractVisitor</code> e codici ANSI per grassetto, corsivo, codice, barrato e link.</span></label>
+          <label class="checklist-step"><input type="checkbox" class="lab-check" data-id="md-e3-a3" /><span><strong>TODO A3:</strong> Traduci i comandi <code>/stats</code>, <code>/export</code>, <code>/quit</code> e i messaggi <code>MSG</code> verso il server.</span></label>
+          <label class="checklist-step"><input type="checkbox" class="lab-check" data-id="md-e3-a4" /><span><strong>TODO A4:</strong> Completa <code>salvaEsportazione()</code>: salva <code>chat_esportata.md</code> e convertila in <code>chat_esportata.html</code>.</span></label>
+        </div>
+
+        <div>
+          <h3 style="font-size: 1rem; color: var(--accent-green); margin-bottom: 0.4rem;">🪜 Parte B — Server (<code>MarkChatServer.java</code>)</h3>
+          <label class="checklist-step"><input type="checkbox" class="lab-check" data-id="md-e3-b1" /><span><strong>TODO B1:</strong> Configura <code>PARSER</code> e <code>HTML_SICURO</code> con le estensioni GFM (tabelle, barrato, checklist) e difesa XSS.</span></label>
+          <label class="checklist-step"><input type="checkbox" class="lab-check" data-id="md-e3-b2" /><span><strong>TODO B2:</strong> Completa <code>analizzaMessaggio()</code> con <code>AbstractVisitor</code> per incrementare <code>totaleLink</code> e <code>totaleCodici</code> (<code>AtomicInteger</code>).</span></label>
+          <label class="checklist-step"><input type="checkbox" class="lab-check" data-id="md-e3-b3" /><span><strong>TODO B3:</strong> Completa <code>aggiornaChatHtml()</code> rigenerando <code>chat_log.html</code> con refresh automatico ogni 3 secondi.</span></label>
+          <label class="checklist-step"><input type="checkbox" class="lab-check" data-id="md-e3-b4" /><span><strong>TODO B4:</strong> Completa <code>costruisciTrascrizioneMd()</code> per servire il comando <code>EXPORT</code>.</span></label>
+
+          <div class="callout success" style="margin-top: 0.75rem;">
+            <strong>🎉 Chat in classe alla LIM:</strong> Il docente avvia il server sul proprio PC e apre <code>chat_log.html</code> nel browser alla LIM. Gli studenti si collegano col proprio client:
+            <br /><code>java -cp "../lib/*" MarkChatClient.java &lt;IP_DOCENTE&gt; 5055</code>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         AREA DOCENTE & RITORNO ALLA LEZIONE
+         ======================================================================= -->
+    <section id="docente" class="card">
+      <div class="card-header">
+        <h2 class="card-title">🔑 Soluzioni &amp; Risorse per il Docente</h2>
+        <span class="badge-tag" style="background: var(--accent-amber); color: #070b14;">ACCESSO RISTRETTO</span>
+      </div>
+      <p style="margin-bottom: 0.9rem;">
+        Per evitare anticipazioni agli studenti sul repository pubblico, le soluzioni complete (testate con Java 21 e commonmark-java 0.24.0) e le risposte alle domande di verifica sono conservate esclusivamente nella <strong>cartella Google Drive con permessi ristretti al docente</strong>.
+      </p>
+      <div class="file-actions">
+        <a class="btn btn-amber" href="https://drive.google.com/drive/folders/1pL27-Rt5ziJLWpY97ErA_YgnGk2FF0d0" target="_blank" rel="noopener">🔒 Apri Soluzioni su Google Drive (Solo Docente)</a>
+        <a class="btn btn-primary" href="index.html#integrazione-java-markdown">⬅️ Torna a "Integrazione Java Markdown" nella Lezione</a>
+        <a class="btn btn-secondary" href="index.html#parte2">🏁 Vai alla Parte 2: Markdown</a>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      // 1. Accessibilità DSA/PDP + Stampa
+      const btnLeg = document.getElementById('btnToggleLegibility');
+      const applyLeg = (high) => {
+        document.body.classList.toggle('high-legibility', high);
+        if (btnLeg) {
+          btnLeg.textContent = high ? '🌙 Modalità Scura Standard' : '👁️ Alta Leggibilità (DSA/PDP)';
+        }
+      };
+      try {
+        if (localStorage.getItem('tpsit_high_legibility') === '1') applyLeg(true);
+      } catch (e) {}
+      if (btnLeg) {
+        btnLeg.addEventListener('click', () => {
+          const next = !document.body.classList.contains('high-legibility');
+          applyLeg(next);
+          try { localStorage.setItem('tpsit_high_legibility', next ? '1' : '0'); } catch (e) {}
+        });
+      }
+      const btnPrint = document.getElementById('btnPrintWorksheet');
+      if (btnPrint) btnPrint.addEventListener('click', () => window.print());
+
+      // 2. Pulsanti Copia negli appunti
+      document.querySelectorAll('.copy-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById(btn.getAttribute('data-copy'));
+          if (!target) return;
+          const text = target.textContent;
+          const done = () => {
+            const old = btn.textContent;
+            btn.textContent = '✅ Copiato!';
+            setTimeout(() => { btn.textContent = old; }, 1600);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done).catch(() => {});
+          }
+        });
+      });
+
+      // 3. Checklist interattiva con salvataggio locale
+      const checks = Array.from(document.querySelectorAll('.lab-check'));
+      const bar = document.getElementById('labProgressBar');
+      const lbl = document.getElementById('labProgressLabel');
+      const badge = document.getElementById('labStepsBadge');
+      const storageKey = 'tpsit_java_markdown_lab_checks';
+
+      const loadState = () => {
+        try { return JSON.parse(localStorage.getItem(storageKey) || '{}'); } catch (e) { return {}; }
+      };
+      const saveState = (state) => {
+        try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch (e) {}
+      };
+      const updateProgress = () => {
+        const done = checks.filter((c) => c.checked).length;
+        const pct = checks.length ? Math.round((done / checks.length) * 100) : 0;
+        if (bar) bar.style.width = pct + '%';
+        if (lbl) lbl.innerHTML = 'Progresso Laboratorio: <strong>' + pct + '%</strong>';
+        if (badge) badge.textContent = 'Passi completati: ' + done + ' / ' + checks.length;
+      };
+
+      const state = loadState();
+      checks.forEach((c) => {
+        const id = c.getAttribute('data-id');
+        if (state[id]) c.checked = true;
+        c.addEventListener('change', () => {
+          state[id] = c.checked;
+          saveState(state);
+          updateProgress();
+        });
+      });
+      updateProgress();
+    })();
+  </script>
+</body>
+</html>
